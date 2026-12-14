@@ -19,13 +19,13 @@
       gtag('config', 'UA-32154597-1');
     </script>
     <script>
-      // Random first gradient colour on each visit. Picks a random hue, then
-      // the darkest shade of it that still gives black text a contrast ratio of
-      // at least 7:1 (WCAG AAA), so the text stays readable whatever the hue.
+      // Random background on each visit. Picks a random hue, then builds the
+      // three gradient stops from neighbouring hues (hue, +30, +60) so they
+      // blend into each other. Each stop is the darkest shade that still gives
+      // black text a contrast ratio of at least 7:1 (WCAG AAA), and the stops
+      // get progressively lighter, ending in a pale tint.
       (function () {
         var hue = Math.floor(Math.random() * 360);
-        var sat = 0.8;
-        var minContrast = 7;
 
         function toRgb(h, s, l) {
           var a = s * Math.min(l, 1 - l);
@@ -43,14 +43,23 @@
           return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
         }
 
-        var light = 0.3;
-        while (light < 0.95 && (luminance(toRgb(hue, sat, light)) + 0.05) / 0.05 < minContrast) {
-          light += 0.01;
+        // Darkest shade of hue h at saturation s with at least minContrast
+        // against black text.
+        function shade(h, s, minContrast) {
+          h = h % 360;
+          var l = 0.3;
+          while (l < 0.95 && (luminance(toRgb(h, s, l)) + 0.05) / 0.05 < minContrast) {
+            l += 0.01;
+          }
+          return 'hsl(' + h + ', ' + Math.round(s * 100) + '%, ' + Math.round(l * 100) + '%)';
         }
 
-        var colour = 'hsl(' + hue + ', ' + sat * 100 + '%, ' + Math.round(light * 100) + '%)';
-        document.documentElement.style.setProperty('--bg-start', colour);
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', colour);
+        var start = shade(hue, 0.8, 7);
+        var root = document.documentElement.style;
+        root.setProperty('--bg-start', start);
+        root.setProperty('--bg-mid', shade(hue + 30, 0.75, 10));
+        root.setProperty('--bg-end', shade(hue + 60, 0.7, 16));
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', start);
       })();
     </script>
     <link rel="stylesheet" href="/style/main.css">
@@ -60,7 +69,7 @@
       <div>
         <p>I&rsquo;m Tom Cardoso, a journalist.</p>
         <p>Aside from working as an investigative reporter at <a href="http://www.theglobeandmail.com/authors/tom-cardoso">The Globe and Mail</a>, I enjoy honing my green thumb and spending time with my dog. I&rsquo;m also on <a href="http://www.twitter.com/tom_cardoso/">Twitter</a> and <a href="http://www.github.com/tomcardoso/">GitHub</a>.</p>
-        <p>Have a tip, or want to communicate securely? Send me an <a href="mailto:tcardoso@globeandmail.com">email</a>, get in touch over <a href="https://pgp.mit.edu/pks/lookup?search=tcardoso@globeandmail.com&op=index">PGP</a>, via <a href="mailto:tomcardoso@protonmail.com">ProtonMail</a> or on <a href="https://signal.me/#eu/f9hygZuL-QliO7lcvTYLeexmrJxHl3lki3v1ZHZK9q01Of7igA9MCo4iw39FxDT4">Signal</a>. Mail me a <a href="./address.txt">manila envelope</a> or reach out on <a href="https://sec.theglobeandmail.com/securedrop/">SecureDrop</a>.</p>
+        <p>Have a tip, or want to communicate securely? Send me an <a href="mailto:tcardoso@globeandmail.com">email</a>, get in touch over <a href="https://pgp.mit.edu/pks/lookup?search=tcardoso@globeandmail.com&op=index">PGP</a>, via <a href="mailto:tomcardoso@protonmail.com">ProtonMail</a> or on <a href="https://signal.me/#eu/f9hygZuL-QliO7lcvTYLeexmrJxHl3lki3v1ZHZK9q01Of7igA9MCo4iw39FxDT4">Signal</a>. You can also mail me a <a href="./address.txt">manila envelope</a> or reach out on <a href="https://sec.theglobeandmail.com/securedrop/">SecureDrop</a>.</p>
       </div>
     </section>
   </body>

@@ -43,9 +43,11 @@
 }
 
 :root {
-  /* First gradient colour. Change it here, or set it from JavaScript with
-     document.documentElement.style.setProperty("--bg-start", ...). */
+  /* Gradient colours. Defaults here; index.html replaces them with a random
+     palette on each visit. */
   --bg-start: #028090;
+  --bg-mid: #02C39A;
+  --bg-end: #F0F3BD;
   /* Solid colour Safari shows in overscroll/toolbar areas, where gradients aren't used. */
   background-color: var(--bg-start);
 }
@@ -66,7 +68,9 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(270deg, var(--bg-start), #02C39A, #F0F3BD);
+  background: linear-gradient(270deg, var(--bg-start), var(--bg-mid), var(--bg-end));
+  /* Blend in a perceptual colour space where supported, for smoother transitions. */
+  background: linear-gradient(270deg in oklab, var(--bg-start), var(--bg-mid), var(--bg-end));
   background-size: 400% 400%;
   -webkit-animation: BackgroundGradient 20s ease infinite;
   -moz-animation: BackgroundGradient 20s ease infinite;
