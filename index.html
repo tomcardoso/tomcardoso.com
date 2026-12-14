@@ -18,6 +18,16 @@
       gtag('js', new Date());
       gtag('config', 'UA-32154597-1');
     </script>
+    <script>
+      // Random first gradient colour on each visit. Keeps the saturation and
+      // lightness of the original teal (#028090 ≈ hsl(186, 97%, 29%)) and only
+      // varies the hue, so text contrast stays about the same.
+      (function () {
+        var colour = 'hsl(' + Math.floor(Math.random() * 360) + ', 97%, 29%)';
+        document.documentElement.style.setProperty('--bg-start', colour);
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', colour);
+      })();
+    </script>
     <link rel="stylesheet" href="/style/main.css">
   </head>
   <body>
