@@ -20,22 +20,18 @@
   font-style: normal;
 }
 
-@-webkit-keyframes BackgroundGradient {
-  0% { background-position: 0% 50% }
-  50% { background-position: 100% 50% }
-  100% { background-position: 0% 50% }
+/* Position of the middle gradient colour, animated so the gradient drifts
+   while the top and bottom colours stay put. Registering it lets browsers
+   animate it; where unsupported, it just stays at 50%. */
+@property --bg-mid-pos {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 50%;
 }
 
-@-moz-keyframes BackgroundGradient {
-  0% { background-position: 0% 50% }
-  50% { background-position: 100% 50% }
-  100% { background-position: 0% 50% }
-}
-
-@keyframes BackgroundGradient {
-  0% { background-position: 0% 50% }
-  50% { background-position: 100% 50% }
-  100% { background-position: 0% 50% }
+@keyframes BackgroundDrift {
+  from { --bg-mid-pos: 30%; }
+  to { --bg-mid-pos: 70%; }
 }
 
 * {
@@ -62,19 +58,46 @@ body {
 }
 
 /* Gradient sits on a fixed layer the size of the viewport, so it always
-   fills the screen even as mobile browser toolbars show and hide. */
+   fills the screen even as mobile browser toolbars show and hide. It runs
+   top to bottom so the top and bottom edges are single colours that the
+   browser bars can match (see .tint below). */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(270deg, var(--bg-start), var(--bg-mid), var(--bg-end));
+  background: linear-gradient(180deg, var(--bg-start) 0%, var(--bg-mid) var(--bg-mid-pos), var(--bg-end) 100%);
   /* Blend in a perceptual colour space where supported, for smoother transitions. */
-  background: linear-gradient(270deg in oklab, var(--bg-start), var(--bg-mid), var(--bg-end));
-  background-size: 400% 400%;
-  -webkit-animation: BackgroundGradient 20s ease infinite;
-  -moz-animation: BackgroundGradient 20s ease infinite;
-  animation: BackgroundGradient 20s ease infinite;
+  background: linear-gradient(180deg in oklab, var(--bg-start) 0%, var(--bg-mid) var(--bg-mid-pos), var(--bg-end) 100%);
+  animation: BackgroundDrift 14s ease-in-out infinite alternate;
+}
+
+/* Safari on iOS 26 ignores theme-color and tints its status bar and bottom
+   toolbar from a solid background colour on a fixed element touching the top
+   or bottom edge of the screen. These thin strips give it the gradient's end
+   colours, so each bar matches the edge of the page it sits against. */
+.tint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 4px;
+  pointer-events: none;
+}
+
+.tint-top {
+  top: 0;
+  background-color: var(--bg-start);
+}
+
+.tint-bottom {
+  bottom: 0;
+  background-color: var(--bg-end);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
 }
 
 p {
