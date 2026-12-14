@@ -19,11 +19,36 @@
       gtag('config', 'UA-32154597-1');
     </script>
     <script>
-      // Random first gradient colour on each visit. Keeps the saturation and
-      // lightness of the original teal (#028090 ≈ hsl(186, 97%, 29%)) and only
-      // varies the hue, so text contrast stays about the same.
+      // Random first gradient colour on each visit. Picks a random hue, then
+      // the darkest shade of it that still gives black text a contrast ratio of
+      // at least 7:1 (WCAG AAA), so the text stays readable whatever the hue.
       (function () {
-        var colour = 'hsl(' + Math.floor(Math.random() * 360) + ', 97%, 29%)';
+        var hue = Math.floor(Math.random() * 360);
+        var sat = 0.8;
+        var minContrast = 7;
+
+        function toRgb(h, s, l) {
+          var a = s * Math.min(l, 1 - l);
+          function f(n) {
+            var k = (n + h / 30) % 12;
+            return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+          }
+          return [f(0), f(8), f(4)];
+        }
+
+        function luminance(rgb) {
+          var c = rgb.map(function (v) {
+            return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+          });
+          return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+        }
+
+        var light = 0.3;
+        while (light < 0.95 && (luminance(toRgb(hue, sat, light)) + 0.05) / 0.05 < minContrast) {
+          light += 0.01;
+        }
+
+        var colour = 'hsl(' + hue + ', ' + sat * 100 + '%, ' + Math.round(light * 100) + '%)';
         document.documentElement.style.setProperty('--bg-start', colour);
         document.querySelector('meta[name="theme-color"]').setAttribute('content', colour);
       })();
@@ -33,9 +58,9 @@
   <body>
     <section>
       <div>
-        <p>I&rsquo;m Tom Cardoso, an investigative journalist.</p>
-        <p>When I&rsquo;m not reporting as part of <a href="http://www.theglobeandmail.com/authors/tom-cardoso">The Globe and Mail</a>’s investigations team, I can be found honing my green thumb and spending time with my cat and dog. I&rsquo;m also on <a href="http://www.twitter.com/tom_cardoso/">Twitter</a> and <a href="http://www.github.com/tomcardoso/">GitHub</a>.</p>
-        <p>Have a tip, or want to communicate securely? Send me an <a href="mailto:tcardoso@globeandmail.com">email</a>, get in touch over <a href="https://pgp.mit.edu/pks/lookup?search=tcardoso@globeandmail.com&op=index">PGP</a>, via <a href="mailto:tomcardoso@protonmail.com">ProtonMail</a> or on <a href="https://signal.org/en/">Signal</a> (message me for my number). You can also send a <a href="./address.txt">manila envelope</a> or reach out on <a href="https://sec.theglobeandmail.com/securedrop/">SecureDrop</a>.</p>
+        <p>I&rsquo;m Tom Cardoso, a journalist.</p>
+        <p>Aside from working as an investigative reporter at <a href="http://www.theglobeandmail.com/authors/tom-cardoso">The Globe and Mail</a>, I enjoy honing my green thumb and spending time with my dog. I&rsquo;m also on <a href="http://www.twitter.com/tom_cardoso/">Twitter</a> and <a href="http://www.github.com/tomcardoso/">GitHub</a>.</p>
+        <p>Have a tip, or want to communicate securely? Send me an <a href="mailto:tcardoso@globeandmail.com">email</a>, get in touch over <a href="https://pgp.mit.edu/pks/lookup?search=tcardoso@globeandmail.com&op=index">PGP</a>, via <a href="mailto:tomcardoso@protonmail.com">ProtonMail</a> or on <a href="https://signal.me/#eu/f9hygZuL-QliO7lcvTYLeexmrJxHl3lki3v1ZHZK9q01Of7igA9MCo4iw39FxDT4">Signal</a>. Mail me a <a href="./address.txt">manila envelope</a> or reach out on <a href="https://sec.theglobeandmail.com/securedrop/">SecureDrop</a>.</p>
       </div>
     </section>
   </body>
