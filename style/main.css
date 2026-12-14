@@ -42,15 +42,31 @@
   box-sizing: border-box;
 }
 
+:root {
+  /* First gradient colour. Change it here, or set it from JavaScript with
+     document.documentElement.style.setProperty("--bg-start", ...). */
+  --bg-start: #028090;
+  /* Solid colour Safari shows in overscroll/toolbar areas, where gradients aren't used. */
+  background-color: var(--bg-start);
+}
+
 html, body {
   font-family: "FranklinGothicFS", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  height: 100%;
   margin: 0;
 }
 
 body {
   font-size: 16px;
-  background: linear-gradient(270deg, #028090, #02C39A, #F0F3BD);
+}
+
+/* Gradient sits on a fixed layer the size of the viewport, so it always
+   fills the screen even as mobile browser toolbars show and hide. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(270deg, var(--bg-start), #02C39A, #F0F3BD);
   background-size: 400% 400%;
   -webkit-animation: BackgroundGradient 20s ease infinite;
   -moz-animation: BackgroundGradient 20s ease infinite;
@@ -76,8 +92,10 @@ a:hover, a:focus, a:active {
 section {
   align-items: center;
   display: flex;
-  height: 100%;
   justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 1em 0;
   width: 100%;
 }
 
@@ -86,6 +104,9 @@ div {
 }
 
 @media screen and (max-width: 768px) {
+  a {
+    white-space: normal;
+  }
   div {
     width: 100%;
   }
